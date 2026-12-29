@@ -1,8 +1,8 @@
 ﻿List<Bill> bills = new List<Bill>
 {
-    new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 31)},
-    new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 23)},
-    new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2026, 12, 05)}
+    new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
+    new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
+    new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
 };
 
 List<Paycheck> paychecks = new List<Paycheck>
@@ -24,16 +24,46 @@ decimal totalDebtsPaid = debts.Sum(debt => debt.PaymentAmount);
 
 decimal remainingAfterBillsAndDebt = totalPaychecks - totalBills - totalDebtsPaid;
 
-Console.WriteLine($"The total bills is {totalBills:C}");
-Console.WriteLine($"The total pay is {totalPaychecks:C}");
-Console.WriteLine($"The total debt paid is {totalDebtsPaid:C}");
-Console.WriteLine($"The remaining amount is {remainingAfterBillsAndDebt:C}");
+// Console.WriteLine($"The total bills is {totalBills:C}");
+// Console.WriteLine($"The total pay is {totalPaychecks:C}");
+// Console.WriteLine($"The total debt paid is {totalDebtsPaid:C}");
+// Console.WriteLine($"The remaining amount is {remainingAfterBillsAndDebt:C}");
 
+Console.WriteLine(bills[0].GetDueDate(2027, 1));
+Console.WriteLine(bills[1].GetDueDate(2027, 2));
+Console.WriteLine(bills[2].GetDueDate(2027, 1));
+Console.WriteLine(bills[2].GetDueDate(2027, 2));
+Console.WriteLine(bills[1].GetDueDate(2026, 11));
 
 public class Bill {
     public required string Name { get; set; }
     public required decimal Amount { get; set; }
     public required DateOnly DateDue { get; set; }
+    public required bool IsRecurring { get; set; }
+
+    public DateOnly? GetDueDate(int year, int month)
+    {
+        if (!IsRecurring && DateDue.Month == month && DateDue.Year == year)
+        {
+            return DateDue;
+        }
+
+        if (IsRecurring)
+        {
+            int totalDaysInMonth = DateTime.DaysInMonth(year, month);
+            int dayDue = Math.Min(totalDaysInMonth, DateDue.Day);
+            DateOnly requestedDueDate = new DateOnly(year, month, dayDue);
+
+            if (requestedDueDate < DateDue)
+            {
+                return null;
+            }
+            
+            return requestedDueDate;
+        }
+
+        return null;
+    }
 }
 
 public class Paycheck
