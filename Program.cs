@@ -1,9 +1,27 @@
-﻿List<Bill> bills = new List<Bill>
+﻿using System.Text.Json;
+using System.IO;
+
+string path = @"./bills.json";
+List<Bill> bills;
+
+if (!File.Exists(path))
 {
-    new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
-    new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
-    new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
-};
+    bills = new List<Bill>
+    {
+        new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
+        new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
+        new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
+    };
+} else
+{
+    string json = File.ReadAllText(path);
+    bills = JsonSerializer.Deserialize<List<Bill>>(json) ?? new List<Bill>
+    {
+        new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
+        new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
+        new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
+    };;
+}
 
 List<Paycheck> paychecks = new List<Paycheck>
 {
@@ -24,16 +42,20 @@ decimal totalDebtsPaid = debts.Sum(debt => debt.PaymentAmount);
 
 decimal remainingAfterBillsAndDebt = totalPaychecks - totalBills - totalDebtsPaid;
 
-// Console.WriteLine($"The total bills is {totalBills:C}");
-// Console.WriteLine($"The total pay is {totalPaychecks:C}");
-// Console.WriteLine($"The total debt paid is {totalDebtsPaid:C}");
-// Console.WriteLine($"The remaining amount is {remainingAfterBillsAndDebt:C}");
+Console.WriteLine($"The total bills is {totalBills:C}");
+Console.WriteLine($"The total pay is {totalPaychecks:C}");
+Console.WriteLine($"The total debt paid is {totalDebtsPaid:C}");
+Console.WriteLine($"The remaining amount is {remainingAfterBillsAndDebt:C}");
 
-Console.WriteLine(bills[0].GetDueDate(2027, 1));
-Console.WriteLine(bills[1].GetDueDate(2027, 2));
-Console.WriteLine(bills[2].GetDueDate(2027, 1));
-Console.WriteLine(bills[2].GetDueDate(2027, 2));
-Console.WriteLine(bills[1].GetDueDate(2026, 11));
+// Console.WriteLine(bills[0].GetDueDate(2027, 1));
+// Console.WriteLine(bills[1].GetDueDate(2027, 2));
+// Console.WriteLine(bills[2].GetDueDate(2027, 1));
+// Console.WriteLine(bills[2].GetDueDate(2027, 2));
+// Console.WriteLine(bills[1].GetDueDate(2026, 11));
+
+string jsonString = JsonSerializer.Serialize(bills);
+
+File.WriteAllText(path, jsonString);
 
 public class Bill {
     public required string Name { get; set; }
