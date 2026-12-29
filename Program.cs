@@ -1,44 +1,43 @@
 ﻿using System.Text.Json;
 using System.IO;
 
-string path = @"./bills.json";
-List<Bill> bills;
+string path = @"./planner.json";
+PlannerData plannerData;
 
 if (!File.Exists(path))
 {
-    bills = new List<Bill>
+
+
+    plannerData = new PlannerData
     {
-        new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
-        new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
-        new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
+        Bills = new List<Bill>
+        {
+            new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
+            new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
+            new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
+        },
+        Paychecks = new List<Paycheck>
+        {
+            new Paycheck { UserBeingPaid = "Jeff", NetPay = 1600m, DateReceived = new DateOnly(2026, 12, 8)},
+            new Paycheck { UserBeingPaid = "Jeff", NetPay = 1600m, DateReceived = new DateOnly(2026, 12, 23)},
+            new Paycheck { UserBeingPaid = "Tabitha", NetPay = 3000m, DateReceived = new DateOnly(2026, 12, 12)},
+        },
+        Debts = new List<DebtPayment>
+        {
+            new DebtPayment { DebtName = "Vehicle Loan", Balance = 20000m, MinimumPayment = 250m, PaymentAmount = 300m, DateDue = new DateOnly(2026, 12, 1)},
+            new DebtPayment { DebtName = "Credit Card", Balance = 3000m, MinimumPayment = 100m, PaymentAmount = 200m, DateDue = new DateOnly(2026, 12, 1)}, 
+        }
     };
+    
 } else
 {
     string json = File.ReadAllText(path);
-    bills = JsonSerializer.Deserialize<List<Bill>>(json) ?? new List<Bill>
-    {
-        new Bill { Name = "Rent", Amount = 1150m, DateDue = new DateOnly(2026, 12, 5), IsRecurring = true},
-        new Bill { Name = "Car Insurance", Amount = 200m, DateDue = new DateOnly(2026, 12, 31), IsRecurring = true},
-        new Bill { Name = "Internet", Amount = 100m, DateDue = new DateOnly(2027, 1, 12), IsRecurring = false},
-    };;
+    plannerData = JsonSerializer.Deserialize<PlannerData>(json) ?? new PlannerData();
 }
 
-List<Paycheck> paychecks = new List<Paycheck>
-{
-    new Paycheck { UserBeingPaid = "Jeff", NetPay = 1600m, DateReceived = new DateOnly(2026, 12, 8)},
-    new Paycheck { UserBeingPaid = "Jeff", NetPay = 1600m, DateReceived = new DateOnly(2026, 12, 23)},
-    new Paycheck { UserBeingPaid = "Tabitha", NetPay = 3000m, DateReceived = new DateOnly(2026, 12, 12)} 
-};
-
-List<DebtPayment> debts = new List<DebtPayment>
-{
-    new DebtPayment { DebtName = "Vehicle Loan", Balance = 20000m, MinimumPayment = 250m, PaymentAmount = 300m, DateDue = new DateOnly(2026, 12, 1)},
-    new DebtPayment { DebtName = "Credit Card", Balance = 3000m, MinimumPayment = 100m, PaymentAmount = 200m, DateDue = new DateOnly(2026, 12, 1)}  
-};
-
-decimal totalBills = bills.Sum(bill => bill.Amount);
-decimal totalPaychecks = paychecks.Sum(paycheck => paycheck.NetPay);
-decimal totalDebtsPaid = debts.Sum(debt => debt.PaymentAmount);
+decimal totalBills = plannerData.Bills.Sum(bill => bill.Amount);
+decimal totalPaychecks = plannerData.Paychecks.Sum(paycheck => paycheck.NetPay);
+decimal totalDebtsPaid = plannerData.Debts.Sum(debt => debt.PaymentAmount);
 
 decimal remainingAfterBillsAndDebt = totalPaychecks - totalBills - totalDebtsPaid;
 
@@ -53,7 +52,7 @@ Console.WriteLine($"The remaining amount is {remainingAfterBillsAndDebt:C}");
 // Console.WriteLine(bills[2].GetDueDate(2027, 2));
 // Console.WriteLine(bills[1].GetDueDate(2026, 11));
 
-string jsonString = JsonSerializer.Serialize(bills);
+string jsonString = JsonSerializer.Serialize(plannerData);
 
 File.WriteAllText(path, jsonString);
 
@@ -102,4 +101,11 @@ public class DebtPayment
     public required decimal MinimumPayment { get; set; }
     public required decimal PaymentAmount { get; set; }
     public required DateOnly DateDue { get; set; }
+}
+
+public class PlannerData
+{
+    public List<Bill> Bills { get; set; } = new();
+    public List<Paycheck> Paychecks { get; set; } = new();
+    public List<DebtPayment> Debts { get; set; } = new();
 }
